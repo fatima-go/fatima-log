@@ -51,6 +51,9 @@ func TestMain(m *testing.M) {
 	}
 
 	pref := log.NewPreferenceWithProcName(dir, testProcName)
+	if os.Getenv("FATIMA_TEST_ASYNC") == "1" {
+		pref.DeliveryMode = log.DELIVERY_MODE_ASYNC
+	}
 	pref.ShowMethod = true
 	// 소스 표기가 잘리지 않아야 함수명과 라인을 그대로 비교할 수 있다.
 	pref.SourcePrintSize = testSourcePrintSize

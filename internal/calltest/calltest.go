@@ -92,3 +92,10 @@ func Deep(depth int, msg string) {
 
 	log.Info("%s", msg)
 }
+
+// ViaLogger 는 등록된 헬퍼가 외부 라이브러리의 Printf 호출을 거치는 상황을 재현한다.
+//
+//go:noinline
+func ViaLogger(emit func()) {
+	emit()
+}
