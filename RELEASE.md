@@ -1,6 +1,6 @@
 # release #
 
-## Unreleased ##
+## v1.2.0 ##
 - [마지막 오류 인자의 본문 포맷 및 로그용 %w 지원](https://github.com/fatima-go/fatima-log/issues/5)
   - `log.Error("failed: %v", err)`는 오류를 본문에 치환한다. `log.Error("failed", err)`는 기존 본문을 유지한다.
   - 실제 오류의 `%w`는 래핑 없이 `%v`처럼 출력한다. 중간 오류만으로는 Trace가 생기지 않는다.
