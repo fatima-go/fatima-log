@@ -1,5 +1,15 @@
 # release #
 
+## Unreleased ##
+- [마지막 오류 인자의 본문 포맷 및 로그용 %w 지원](https://github.com/fatima-go/fatima-log/issues/5)
+  - `log.Error("failed: %v", err)`는 오류를 본문에 치환한다. `log.Error("failed", err)`는 기존 본문을 유지한다.
+  - 실제 오류의 `%w`는 래핑 없이 `%v`처럼 출력한다. 중간 오류만으로는 Trace가 생기지 않는다.
+  - Trace와 Sentry는 마지막 원본 오류를 사용한다. 본문과 Trace에 같은 오류가 반복될 수 있다.
+- 적용 시 [오류 메시지와 Trace](README.md#오류-메시지와-trace)의 포맷 규칙을 확인한다.
+  - 퍼센트 문자가 있는 동적 메시지는 `log.Error("%s", msg, err)`로 전달한다. Trace 전용인 `"%%w", err`의 본문은 `%%w`다.
+  - `%#v`, `%#w`와 혼합 참조에서 내부 필드가 노출되거나 `%+v`에서 스택이 여러 줄로 출력될 수 있다.
+  - 검색·알림, 민감정보 및 printf 검사 설정을 점검한다. 롤백 시 적용 직전 버전으로 복원해 재빌드·재배포한다.
+
 ## v1.1.0 ##
 - 로깅 헬퍼 패키지 지원 : `RegisterHelperPackage()` 추가
   - 로깅을 별도 패키지로 감싸 호출해도 소스 위치가 헬퍼가 아닌 실제 호출부로 출력된다

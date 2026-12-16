@@ -48,7 +48,7 @@ func (this *GeneralLogEvent) getMessage() string {
 func (this *GeneralLogEvent) publish() {
 	var express string
 	if format, ok := this.message[0].(string); ok {
-		express = fmt.Sprintf(format, this.message[1:]...)
+		express = formatMessage(format, this.message[1:], false)
 	} else {
 		express = fmt.Sprintf("%v", this.message[0])
 	}

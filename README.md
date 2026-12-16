@@ -83,6 +83,50 @@ func createError()  {
 
 ```
 
+## 오류 메시지와 Trace ##
+
+마지막 인자가 `error`이면 로그 레벨과 관계없이 해당 오류의 Trace를 남긴다.
+본문이 마지막 오류를 참조하면 같은 객체로 본문도 포맷한다. 이 규칙은 활성화된 모든 레벨과
+`NewCustomLogger(...).Printf`에 적용된다.
+
+```go
+err := errors.New("connection refused")
+log.Error("failed", err)                 // failed + Trace
+log.Error("failed: %v", err)             // failed: connection refused + Trace
+log.Warn("id=%d", 10, err)               // id=10 + Trace
+log.Warn("id=%d err=%s", 10, err)        // id=10 err=connection refused + Trace
+log.Error("err=%w id=%d", err, 10)       // err=connection refused id=10, Trace 없음
+log.Error("first=%v", err, anotherErr)   // 첫 오류는 본문에, 마지막 오류는 Trace에
+```
+
+- 마지막 오류를 값으로 쓰는 동사는 `%v`, `%s`, `%q`, `%x`, `%X`, `%T`, `%w`다.
+  공백 플래그는 `% x`, `% X`만 허용한다. 인덱스와 너비·정밀도용 별표도 인자 선택에 반영한다.
+- 로그에서 실제 오류에 쓴 `%w`는 `%v`처럼 출력한다. `%+w`와 `%[2]w`도 지원한다.
+  이는 fatima-log의 출력 규칙이며 새 오류를 만들거나 래핑하지 않는다.
+- 마지막 오류만 Trace에 사용한다. 설정된 Sentry Hub가 있으면 원본 오류를 한 번 전달한다.
+  본문에 오류가 있어도 기존 Trace의 오류 행은 유지한다.
+- `err.Error()` 문자열이나 nil 인터페이스는 Trace를 만들지 않는다. typed nil은 오류 이벤트다.
+  nil 수신자에서 패닉을 일으키는 오류는 Sentry SDK에서도 패닉을 유발할 수 있다.
+
+### 리터럴과 동적 메시지 ###
+
+본문 인자가 남지 않으면 잘못된 숫자 인덱스의 `BADINDEX` 진단을 제외하고 원문을 유지한다.
+다른 본문 인자가 있으면 Go의 이스케이프 규칙이 적용된다.
+
+```go
+log.Error("100% success", err)    // 100% success
+log.Error("%%w", err)             // %%w
+log.Error("%%w id=%d", 10, err)   // %w id=10
+log.Error("%s", "%v", err)        // %v
+log.Error("%s", msg, err)         // 동적으로 만든 메시지는 데이터로 전달
+```
+
+URL의 `%20success`나 문장의 `% x`는 유효한 포맷으로 해석될 수 있다.
+`%#v`, `%#w` 또는 `%[1]v 50%[1]로`처럼 같은 오류에 여러 동사를 쓰면
+`Error()`가 감춘 내부 필드가 노출될 수 있다. `%+v`는 오류 구현에 따라 여러 줄을 출력한다.
+서비스 적용 전에 동적 포맷, 민감정보, 로그 검색·알림 규칙, `go vet`의 `-printf.funcs` 설정을 확인한다.
+별도 비활성화 설정은 없다. 롤백 시 적용 직전 의존성 버전(기준 버전은 `v1.1.0`)으로 복원해 재빌드·재배포한다.
+
 # Log with STDOUT #
 ```go
 func TestSecretDecryptNative(t *testing.T) {

@@ -65,11 +65,7 @@ func (event *ErrorTraceLogEvent) publish() {
 			return fmt.Sprintf("(%s) :: %s", reflect.TypeOf(event.message[0]).String(), event.message[0])
 		} else {
 			if format, ok := event.message[0].(string); ok {
-				if size == 2 {
-					return format
-				} else {
-					return fmt.Sprintf(format, event.message[1:size-1]...)
-				}
+				return formatMessage(format, event.message[1:], true)
 			}
 			event.announce = true
 			return fmt.Sprintf("(%s) :: %s", reflect.TypeOf(event.message[size-1]).String(), event.message[size-1])
